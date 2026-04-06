@@ -1,97 +1,120 @@
-# AI Members Sync
+# Azure Group Members Management from SharePoint List
 
-This project is a Power Platform solution for synchronizing a SharePoint-managed membership list with Microsoft 365 groups used for AI license assignment and access management.
+This repository contains a sanitized portfolio version of a Power Platform automation project I built to keep SharePoint approval lists synchronized with Microsoft 365 group membership for AI licensing and access management.
 
-## Portfolio summary
+The solution reconciles approved users from SharePoint with live group membership, validates accounts through Microsoft Graph, updates audit fields back in SharePoint, and sends operational summary emails after each run.
 
-Use this project to show your ability to build business automation that connects SharePoint, Microsoft 365 groups, Microsoft Graph, and Power Automate into a controlled provisioning workflow.
+## Project Summary
 
-Suggested one-line GitHub description:
+Organizations often track access approvals in SharePoint, while the actual entitlement is controlled through Microsoft 365 groups. That creates a common operations gap:
 
-> Power Platform automation that syncs SharePoint membership lists with Microsoft 365 groups for AI license management, validation, and audit tracking.
+- approved users are not added quickly enough
+- stale users remain in licensed groups
+- invalid or disabled accounts can slip into manual provisioning
+- support teams have limited visibility into what happened during each sync
 
-## Problem
+I addressed that gap by designing a repeatable Power Automate pattern that compares the approved SharePoint list against current group membership, performs add and remove actions, validates users before provisioning, and records the outcome for traceability.
 
-Many teams manage access requests in SharePoint, but the real entitlement lives inside Microsoft 365 groups. That creates manual work, slow updates, and a risk of assigning access to the wrong users or leaving stale members in a licensed group.
+## Business Value
 
-## Solution
+This project demonstrates how I approach business automation with a focus on reliability, governance, and maintainability.
 
-This solution uses Power Automate cloud flows to reconcile a SharePoint list with target Microsoft 365 groups. It compares the approved list to the current group membership, adds missing users, removes stale users, validates accounts through Microsoft Graph, writes status back to SharePoint, and sends a summary email after each run.
+- Reduced manual effort required to manage group-based access
+- Improved consistency between request records and actual group membership
+- Added validation checks before provisioning access
+- Created a reusable pattern for multiple AI license groups
+- Improved auditability with run status, timestamps, and error reporting
 
-The package shows multiple variants of the same pattern for different AI access pools, including:
+## What The Solution Does
+
+The automation supports multiple AI access scenarios, including:
 
 - Copilot
 - ChatGPT
 - Copilot overflow
-- Test flows for a separate SharePoint site and group
+- test flows for a separate SharePoint site and group
 
-## Architecture at a glance
+For each scenario, the workflow:
 
-High-level flow:
+1. Reads approved users from a SharePoint list.
+2. Reads current members from a Microsoft 365 group.
+3. Compares both datasets to identify users to add and users to remove.
+4. Validates users through Microsoft Graph before updating the group.
+5. Adds valid users and removes stale users.
+6. Writes success, failure, timestamps, and error details back to SharePoint.
+7. Sends a summary email so administrators can review the results.
 
-1. Read approved users from a SharePoint list.
-2. Read current members from a Microsoft 365 group.
-3. Compare both datasets to find users to add and users to remove.
-4. Validate user accounts with Microsoft Graph before group updates.
-5. Add or remove members from the group.
-6. Write success or failure status back to SharePoint.
-7. Send a run summary email with outcomes and exceptions.
+## Architecture
 
-## Skills this project demonstrates
+```mermaid
+flowchart LR
+    A[SharePoint Approval List] --> B[Power Automate Flow]
+    B --> C[List Current Group Members]
+    B --> D[Validate Users with Microsoft Graph]
+    C --> E[Compare Approved vs Actual Membership]
+    D --> E
+    E --> F[Add Missing Members]
+    E --> G[Remove Stale Members]
+    F --> H[Update SharePoint Status]
+    G --> H
+    H --> I[Send Summary Email]
+```
 
-- Power Platform solution design
-- Power Automate cloud flow orchestration
-- SharePoint Online integration
-- Microsoft 365 Groups automation
-- Microsoft Graph-based account validation
-- Error handling and retry-aware workflow design
-- Operational reporting and audit trail updates
-- Reusable automation patterns across multiple license groups
+## Technical Highlights
 
-## Tech stack
+- Built cloud flows that reconcile list-based approvals with real-time Microsoft 365 group membership
+- Used Microsoft Graph to verify account state before adding users to licensed groups
+- Wrote sync status and error details back to SharePoint for operational visibility
+- Structured the automation so the same pattern could be reused across multiple license groups
+- Used connection references and environment variables to support managed configuration
+- Included failure handling so administrators could quickly identify exceptions
 
+## Tech Stack
+
+- Microsoft Power Platform
 - Power Automate
-- Microsoft Power Platform solutions
 - SharePoint Online
 - Microsoft 365 Groups connector
 - Office 365 Outlook connector
 - Microsoft Graph API
-- Environment variables and connection references
+- Environment variables
+- Connection references
 
-## Good portfolio talking points
+## Engineering Decisions
 
-- Designed an automation pattern that keeps list-based approvals and actual group membership in sync.
-- Reduced manual group administration by reconciling add and remove actions automatically.
-- Added account validation before provisioning so disabled or invalid accounts do not get licensed accidentally.
-- Updated the source SharePoint list with timestamps, sync results, and error messages for traceability.
-- Reused the same automation pattern across multiple AI licensing scenarios instead of building each workflow from scratch.
+A few design choices were especially important in this project:
 
-## What to customize before publishing
+- Validation before provisioning: user accounts were checked before group updates to reduce bad assignments
+- Reconciliation instead of one-way sync: the flow handled both additions and removals, which helped prevent access drift
+- Status feedback to the source system: SharePoint remained the operational source of truth because each record was updated with sync outcomes
+- Reusable workflow pattern: similar logic was applied across different license pools instead of maintaining unrelated flows
 
-Update these sections with your own details:
+## Repository Contents
 
-- Your role: builder, maintainer, analyst, or owner
-- The business context: course project, internship, work sample, or personal automation
-- Impact metrics: time saved, users managed, error reduction, or request volume
-- Screenshots: SharePoint list, flow overview, result email, and architecture diagram
+This is a portfolio case study, not a production deployment repository.
 
-## Suggested repo structure
+- `README.md`: project overview, architecture, and technical summary
+- `public-safe-checklist.md`: notes on how sensitive values were removed for public sharing
+- `docs/`: place for screenshots, diagrams, and supporting notes
 
-If you make this its own GitHub repo, a clean public layout would be:
+## Confidentiality Note
 
-```text
-ai-members-sync/
-  README.md
-  docs/
-    screenshots/
-    architecture-diagram.png
-    notes.md
-```
+The original enterprise export contained organization-specific identifiers, environment values, and other confidential configuration. To keep this repository safe for public sharing, I published a sanitized version focused on architecture, automation logic, and implementation approach rather than the raw production package.
 
-## Public release warning
+## Why This Project Matters In My Portfolio
 
-The source package contains organization-specific values, including site URLs, group IDs, email addresses, tenant identifiers, and what appears to be a real client secret. Do not publish the original export unchanged.
+This project highlights the kind of work I want to keep doing professionally:
 
-Review this checklist before pushing anything:
+- translating business processes into reliable automation
+- integrating Microsoft 365 services into maintainable workflows
+- designing with operational support and governance in mind
+- building solutions that are practical, scalable, and clear to hand off
 
-- [Public-safe checklist](./public-safe-checklist.md)
+## Next Improvements
+
+Planned additions to this portfolio repo:
+
+- redacted screenshots of the flow and SharePoint list
+- a one-page architecture diagram
+- a short walkthrough of key failure-handling branches
+- quantified results when sharable
